@@ -21,6 +21,7 @@ enum class FixAction {
     OpenRansomwareSettings, // Windows Security > Ransomware protection
     TryAgain,           // repeat the action that failed
     RestartApp,
+    ToggleLide60,       // switch between the LiDE 50 and LiDE 60 driver tables
 };
 
 struct Problem {
@@ -83,7 +84,8 @@ Problem problem_display(const std::string& details);
 // ---- troubleshooting guide (menu) ----
 Problem help_not_found();
 Problem help_colours();
-Problem help_noise_stretched();
+// `lide60` = the LiDE 60 settings are in use (the fix button offers the other choice)
+Problem help_noise_stretched(bool lide60);
 Problem help_crashes();
 
 // plain names

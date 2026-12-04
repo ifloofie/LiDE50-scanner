@@ -10,7 +10,15 @@ namespace {
 Lide50CalibReport g_report;
 char g_error[512];
 char g_error_func[96];
+int g_profile = LIDE50_PROFILE_LIDE50;
 } // namespace
+
+extern "C" void lide50_set_profile(int profile)
+{
+    g_profile = profile == LIDE50_PROFILE_LIDE60 ? LIDE50_PROFILE_LIDE60 : LIDE50_PROFILE_LIDE50;
+}
+
+extern "C" int lide50_get_profile(void) { return g_profile; }
 
 extern "C" void lide50_diag_reset_scan(void)
 {
