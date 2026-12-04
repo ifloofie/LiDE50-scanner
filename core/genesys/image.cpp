@@ -16,11 +16,16 @@
 
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+   Modified for LiDE50 Scan (https://github.com/ifloofie/LiDE50-scanner):
+   2026-12-04  Image::get_row_ptr refuses rows past the end of the image (throws instead of
+               returning a pointer outside the buffer).
 */
 
 #define DEBUG_DECLARE_ONLY
 
 #include "image.h"
+#include "error.h"
 
 #if defined(HAVE_TIFFIO_H)
 #include <tiffio.h>
@@ -43,11 +48,18 @@ Image::Image(std::size_t width, std::size_t height, PixelFormat format) :
 
 std::uint8_t* Image::get_row_ptr(std::size_t y)
 {
+    // LiDE50 Scan: never hand out a pointer past the end of the image
+    if (y >= height_ && y != 0) {
+        throw SaneException(SANE_STATUS_INVAL, "image row %zu of %zu", y, height_);
+    }
     return data_.data() + row_bytes_ * y;
 }
 
 const std::uint8_t* Image::get_row_ptr(std::size_t y) const
 {
+    if (y >= height_ && y != 0) {
+        throw SaneException(SANE_STATUS_INVAL, "image row %zu of %zu", y, height_);
+    }
     return data_.data() + row_bytes_ * y;
 }
 

@@ -32,6 +32,8 @@ On first use, the app asks Windows once for permission and assigns Windows' own 
 - Saves as **PDF, Word (.docx), PNG, JPEG, TIFF and BMP**, with multi-page PDF, Word
   and TIFF.
 - The scanner's own buttons start a scan.
+- Optional LiDE 60 settings (**⋯ → Try LiDE 60 settings**) for a LiDE 50 that grinds or gives
+  stretched scans: the near-identical LiDE 60's sensor timing and gentler motor settings.
 - A glass-style interface with light and dark mode.
 - Fully portable: settings and calibration are stored next to the exe.
 - Problems are explained in plain language with numbered steps to fix them, a

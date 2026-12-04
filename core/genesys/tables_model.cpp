@@ -16,6 +16,8 @@
    Modified for LiDE50 Scan (https://github.com/ifloofie/LiDE50-scanner):
    2026-10-12  Only the Canon LiDE 50 (USB 04A9:2213) is registered; the other models'
                definitions are kept but not added to the device list.
+   2026-12-04  Optional LiDE 60 profile: when the app chooses it (lide50_diag.h), the LiDE 60
+               definition (plus 200 dpi) is registered for 04A9:2213 instead of the LiDE 50's.
 
    This file is part of the SANE package.
 
@@ -36,6 +38,7 @@
 #define DEBUG_DECLARE_ONLY
 
 #include "low.h"
+#include "lide50_diag.h"
 
 namespace genesys {
 
@@ -182,7 +185,10 @@ void genesys_init_usb_device_tables()
                     GENESYS_HAS_COPY_SW;
     model.search_lines = 400;
 
-    s_usb_devices->emplace_back(0x04a9, 0x2213, model);
+    // LiDE50 Scan: the LiDE 60 profile (below) takes this USB ID instead when it is chosen
+    if (lide50_get_profile() != LIDE50_PROFILE_LIDE60) {
+        s_usb_devices->emplace_back(0x04a9, 0x2213, model);
+    }
 
 
     model = Genesys_Model();
@@ -1107,7 +1113,19 @@ void genesys_init_usb_device_tables()
                     GENESYS_HAS_FILE_SW |
                     GENESYS_HAS_EMAIL_SW;
     model.search_lines = 400;
-    /* removed: only LiDE 50 supported */ (void)model;
+    // LiDE50 Scan: optional profile for the LiDE 50 (04A9:2213), chosen in the app. The LiDE 60
+    // tables as they are, plus 200 dpi: the LiDE 60 sensor table has a 200 dpi entry and its
+    // scan motor profile covers every resolution.
+    if (lide50_get_profile() == LIDE50_PROFILE_LIDE60) {
+        model.resolutions = {
+            {
+                { ScanMethod::FLATBED },
+                { 1200, 600, 300, 200, 150, 75 },
+                { 2400, 1200, 600, 300, 200, 150, 75 },
+            }
+        };
+        s_usb_devices->emplace_back(0x04a9, 0x2213, model);
+    }
 
 
     model = Genesys_Model();

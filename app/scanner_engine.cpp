@@ -405,8 +405,10 @@ void ScannerEngine::do_connect()
     }
 
     lide50_diag_reset_scan();
+    lide50_set_profile(profile_);
     SANE_Int version = 0;
-    LOG_INFO("engine: starting driver (sane_init)");
+    LOG_INFO("engine: starting driver (sane_init) with the %s profile",
+             lide50_get_profile() == LIDE50_PROFILE_LIDE60 ? "LiDE 60" : "LiDE 50");
     SANE_Status st = sane_genesys_init(&version, nullptr);
     LOG_INFO("engine: sane_init -> %s", status_text(st).c_str());
     if (st != SANE_STATUS_GOOD) {
@@ -453,6 +455,7 @@ void ScannerEngine::do_connect()
     std::string label = std::string(list[0]->vendor ? list[0]->vendor : "Canon") + " " +
                         (list[0]->model ? list[0]->model : "LiDE 50");
     if (label.find("LiDE") != std::string::npos) label = "Canon CanoScan LiDE 50";
+    if (lide50_get_profile() == LIDE50_PROFILE_LIDE60) label += " (LiDE 60 settings)";
     if (simulate_) label += " (simulated)";
     if (fake_usb_) label += " (fake USB test device)";
     LOG_INFO("engine: connected to %s, glass %.1f x %.1f mm", label.c_str(), bed_w_.load(), bed_h_.load());

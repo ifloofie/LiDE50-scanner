@@ -127,6 +127,10 @@ If the message names one colour (*"almost no red light"*) and the other colours 
 isn't locked: that one LED didn't light. If it happens every time, that LED in the scan head may have
 failed. Scanning in **Grayscale** may still work.
 
+Up to version 1.45, a driver bug could show this message now and then on a scanner that was fine
+(the check read memory past the end of its measurement). Version 1.5 fixes it; update if you see the
+message with the lid closed and the scanner unlocked.
+
 ---
 
 ## Too much light reached the sensor
@@ -178,8 +182,13 @@ or wavy from top to bottom (code `HELP-MOTOR` in **⋯ → Help: noise or stretc
 2. Plug it straight into the computer, not a hub: a weak USB supply makes the motor slip too.
 3. Try 300 dpi or higher. The motor runs more slowly and smoothly there, and you can reduce the size
    when saving.
-4. If it happens at every resolution, report it with the resolution you used (see
-   [Getting help](#getting-help)).
+4. Try the LiDE 60 settings: **⋯ → Try LiDE 60 settings** (also the button in the help topic). The
+   LiDE 60 is almost the same scanner, and Canon's own LiDE 60 driver is known to run the LiDE 50. Its
+   settings move the motor more gently and drive the sensor with slightly different timing. The first
+   scan after switching calibrates again. If they don't help, switch back with **⋯ → Use LiDE 50
+   settings (standard)**.
+5. If it still happens, report it with the resolution you used and whether the LiDE 60 settings were
+   on (see [Getting help](#getting-help)).
 
 ---
 
@@ -238,11 +247,14 @@ starts (code `PREVIOUS-CRASH`). Scans that weren't saved then are lost.
 2. Click **Copy details** right after restarting and include the text when you report the problem. It
    contains the crash report.
 
+Up to version 1.45 the app could close now and then just after *"Warming up lamp and calibrating"*, because
+of a driver bug in the calibration. Version 1.5 fixes it.
+
 ---
 
 ## Getting help
 
-![The ⋯ menu with the Troubleshooting guide, help topics and log items](docs/troubleshooting/img/app-menu.png)
+![The ⋯ menu with the LiDE 60 settings, the Troubleshooting guide, help topics and log items](docs/troubleshooting/img/app-menu.png)
 
 The **⋯** menu (top right) has this guide, short help topics, **Copy a problem report** and the log.
 

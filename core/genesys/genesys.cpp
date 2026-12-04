@@ -27,6 +27,8 @@
                period (0x1400); a weak LED that reaches at least half the target at that
                exposure counts as settled; the result is written to every sensor entry so
                gain, shading and the scan all use the same exposures.
+   2026-12-04  Coarse gain calibration: GL841 scans one line, so its values are read from that
+               line instead of a second line past the end of the image.
 
    This file is part of the SANE package.
 
@@ -1884,8 +1886,15 @@ void scanner_coarse_gain_calibration(Genesys_Device& dev, const Genesys_Sensor& 
             std::vector<std::uint16_t> values;
             // FIXME: start from the second line because the first line often has artifacts. Probably
             // caused by unclean cleanup of previous scan
-            for (std::size_t x = pixels / 4; x < (pixels * 3 / 4); x++) {
-                values.push_back(image.get_raw_channel(x, 1, ch));
+            // LiDE50 Scan: GL841 reads a single line here, so there is no second line; reading one
+            // went past the end of the image (random gains, a false "locked" error, or a crash).
+            std::size_t row = std::min<std::size_t>(1, image.get_height() - 1);
+            std::size_t end_x = std::min<std::size_t>(pixels * 3 / 4, image.get_width());
+            for (std::size_t x = pixels / 4; x < end_x; x++) {
+                values.push_back(image.get_raw_channel(x, row, ch));
+            }
+            if (values.empty()) {
+                throw SaneException(SANE_STATUS_IO_ERROR, "no data from the gain calibration scan");
             }
 
             // pick target value at 95th percentile of all values. There may be a lot of black values

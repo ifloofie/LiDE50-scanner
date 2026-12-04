@@ -36,7 +36,8 @@ THE WINDOW
 - Top toolbar: Preview and Scan, which become a progress bar and a Cancel
   button while scanning. On the right are Show glass, Fit to window,
   light/dark mode and the More menu (save all, clear all, scanner access,
-  help topics, problem report, log files, background motion, About).
+  LiDE 60 settings, help topics, problem report, log files, background
+  motion, About).
 - Middle: the scanner glass with your preview and the selected area, the
   scan as it comes in, or the selected finished scan.
 - Right panel: finished scans. Click one to view and adjust it.
@@ -159,7 +160,10 @@ Common cases:
   ransomware protection blocks unknown apps from Documents, Pictures and the
   Desktop. Save to another folder or allow LiDE50Scan.exe there.
 * A grinding noise or stretched scans at 75-200 dpi: the motor runs fastest
-  there. Try 300 dpi or higher, on a firm, flat surface.
+  there. Try 300 dpi or higher, on a firm, flat surface. If that doesn't
+  help, try More menu > Try LiDE 60 settings: the LiDE 60's settings move
+  the motor more gently (Canon's LiDE 60 driver is known to run the
+  LiDE 50). Switch back the same way.
 * If the app closes unexpectedly, open it again: it shows what happened, and
   Copy details includes the crash report.
 * Demo without a scanner: run "LiDE50Scan.exe --simulate".

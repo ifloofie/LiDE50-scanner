@@ -59,6 +59,20 @@ const char* lide50_diag_last_error_func(void);
 /* a colour at the longest exposure is still usable when it reaches this share of the target */
 #define LIDE50_LED_LIMIT_OK_PERCENT 50u
 
+/* Scanner profile: which SANE tables drive the LiDE 50 (USB 04A9:2213).
+ *   LIDE50_PROFILE_LIDE50  the LiDE 35/40/50 tables (default)
+ *   LIDE50_PROFILE_LIDE60  the LiDE 60 tables: other sensor timing (registers 0x17, 0x54-0x57),
+ *                          two extra init writes and a gentler motor (slower top speed, half
+ *                          steps at 1200/2400 dpi). Canon's own LiDE 60 driver is known to run
+ *                          the LiDE 50, which is otherwise near-identical hardware. Opt-in, for
+ *                          units that grind or give stretched scans with the default tables.
+ * Read by sane_init (the device tables are rebuilt there); set it before connecting.
+ * The calibration cache file follows the profile (canon-lide-50.cal / canon-lide-60.cal). */
+#define LIDE50_PROFILE_LIDE50 0
+#define LIDE50_PROFILE_LIDE60 1
+void lide50_set_profile(int profile);
+int lide50_get_profile(void);
+
 #ifdef __cplusplus
 }
 #endif

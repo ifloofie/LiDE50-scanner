@@ -35,6 +35,7 @@
 #include <thread>
 #include <vector>
 
+#include "../core/include/lide50_diag.h"
 #include "image.h"
 #include "log.h"
 #include "problems.h"
@@ -149,6 +150,7 @@ bool g_settings_writable = true;
 // settings
 bool g_dark = false;
 bool g_motion = true;
+bool g_lide60 = false;     // driver tables: LiDE 60 profile instead of the LiDE 50's (settings key "profile")
 int g_dpi_idx = 3;
 int g_area_idx = 0;
 int g_format_idx = 0;
@@ -335,7 +337,8 @@ std::wstring hide_user_folder(std::wstring t)
 // versions, and the end of the log.
 void copy_problem_report(const Problem* p)
 {
-    std::wstring t = L"LiDE50 Scan " + widen(app_version()) + L" on " + windows_version_text() + L"\n";
+    std::wstring t = L"LiDE50 Scan " + widen(app_version()) + L" on " + windows_version_text() +
+                     (g_lide60 ? L", LiDE 60 settings" : L"") + L"\n";
     if (g_simulate) t += L"(simulation mode)\n";
     if (g_fake_usb) t += L"(fake USB test device)\n";
     t += L"\n";
@@ -361,6 +364,33 @@ void copy_problem_report(const Problem* p)
     }
 }
 
+// Switches the driver tables between the LiDE 50 profile (default) and the LiDE 60 profile, then
+// reconnects so the driver rebuilds its tables. Each profile keeps its own calibration.
+void set_lide60_profile(bool on)
+{
+    if (g_engine.busy() || g_engine.parking()) {
+        g_ui.toast(L"The scanner is still busy. Try again in a moment.", 2);
+        return;
+    }
+    g_lide60 = on;
+    ini_set(L"profile", on ? 1 : 0);
+    LOG_UI("scanner profile set to %s", on ? "LiDE 60" : "LiDE 50");
+    g_engine.set_profile(on ? LIDE50_PROFILE_LIDE60 : LIDE50_PROFILE_LIDE50);
+    if (g_engine.thread_alive()) g_engine.connect();
+    g_ui.toast(on ? L"Using LiDE 60 settings. The first scan calibrates again."
+                  : L"Using the standard LiDE 50 settings again.", 3);
+}
+
+void ask_lide60_profile()
+{
+    g_ui.alert(L"Try LiDE 60 settings?",
+               L"The LiDE 60 is almost the same scanner as the LiDE 50, and Canon's LiDE 60 driver is known to "
+               L"run the LiDE 50. Its settings drive the sensor with slightly different timing and move the motor "
+               L"more gently. Try them if your scanner grinds or gives stretched scans. You can switch back at "
+               L"any time from the ⋯ menu.",
+               {L"Cancel", L"Use LiDE 60 settings"}, [](int b) { if (b == 1) set_lide60_profile(true); }, 1, 0);
+}
+
 void run_fix(FixAction fix, const std::function<void()>& retry)
 {
     switch (fix) {
@@ -378,6 +408,10 @@ void run_fix(FixAction fix, const std::function<void()>& retry)
             break;
         case FixAction::TryAgain:
             if (retry) retry();
+            break;
+        case FixAction::ToggleLide60:
+            if (g_lide60) set_lide60_profile(false);
+            else ask_lide60_profile();
             break;
         case FixAction::RestartApp:
         case FixAction::None: break;
@@ -1176,12 +1210,17 @@ void open_more_menu(const RectF& anchor)
                  }});
     m.push_back({L"Manual setup steps", Icon::Doc, true, true,
                  [] { g_ui.alert(L"Manual setup", usb_manual_setup_instructions(), {L"OK"}, nullptr); }});
+    m.push_back({g_lide60 ? L"Use LiDE 50 settings (standard)" : L"Try LiDE 60 settings", Icon::Wand, true,
+                 !g_engine.busy() && !g_engine.parking(), [] {
+                     if (g_lide60) set_lide60_profile(false);
+                     else ask_lide60_profile();
+                 }});
     m.push_back({L"", Icon::Check, false, false, nullptr, true});
     m.push_back({L"Troubleshooting guide", Icon::Doc, true, true, [] { open_guide(); }});
     m.push_back({L"Help: scanner not found", Icon::Wand, true, true, [] { show_problem(help_not_found()); }});
     m.push_back({L"Help: colours look wrong", Icon::Wand, true, true, [] { show_problem(help_colours()); }});
     m.push_back({L"Help: noise or stretched scans", Icon::Wand, true, true,
-                 [] { show_problem(help_noise_stretched()); }});
+                 [] { show_problem(help_noise_stretched(g_lide60)); }});
     m.push_back({L"Help: the app closes", Icon::Wand, true, true, [] { show_problem(help_crashes()); }});
     m.push_back({L"Copy a problem report", Icon::Doc, true, true, [] {
                      copy_problem_report(g_scanner_problem.empty() ? nullptr : &g_scanner_problem);
@@ -2755,6 +2794,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show)
     int theme = ini_int(L"theme", 0);  // 0 = follow Windows, 1 = light, 2 = dark
     g_dark = theme == 2 || (theme == 0 && system_prefers_dark());
     g_motion = ini_int(L"motion", 1) != 0;
+    g_lide60 = ini_int(L"profile", 0) == 1;
     BOOL anims = TRUE;
     SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &anims, 0);
     g_ui.reduce_motion = !anims;
@@ -2815,6 +2855,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show)
 
     // Driver detail: 4 = steps, calibration results, warnings and errors (default);
     // 7 = every register access and USB transfer (start with --log).
+    g_engine.set_profile(g_lide60 ? LIDE50_PROFILE_LIDE60 : LIDE50_PROFILE_LIDE50);
+    LOG_INFO("scanner profile: %s", g_lide60 ? "LiDE 60" : "LiDE 50 (standard)");
     g_engine.start(g_data_dir, g_simulate, g_fake_usb, g_log ? 7 : 4, [](EngineEvent e, const std::string& text) {
         auto* copy = new std::string(text);
         if (!g_main || !PostMessageW(g_main, WM_ENGINE, static_cast<WPARAM>(e), reinterpret_cast<LPARAM>(copy)))

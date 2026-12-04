@@ -662,7 +662,7 @@ Problem help_colours()
     return p;
 }
 
-Problem help_noise_stretched()
+Problem help_noise_stretched(bool lide60)
 {
     Problem p;
     p.code = "HELP-MOTOR";
@@ -674,9 +674,15 @@ Problem help_noise_stretched()
                kPortStep,
                L"Try 300 dpi or higher: the motor runs more slowly and smoothly there. You can reduce the size "
                L"when saving.",
+               lide60 ? L"You are using the LiDE 60 settings. If they don't help, switch back to the LiDE 50 "
+                        L"settings (⋯ menu)."
+                      : L"Try the LiDE 60 settings (⋯ menu, Try LiDE 60 settings). They move the motor more "
+                        L"gently; Canon's LiDE 60 driver is known to work with the LiDE 50.",
                L"If it happens at every resolution, use Copy details and include which resolution you used "
                L"when you report the problem."};
     p.steps.push_back(L"The Troubleshooting guide in the ⋯ menu shows each of these steps with pictures.");
+    p.fix = FixAction::ToggleLide60;
+    p.fix_label = lide60 ? L"Use LiDE 50 settings" : L"Try LiDE 60 settings";
     return p;
 }
 

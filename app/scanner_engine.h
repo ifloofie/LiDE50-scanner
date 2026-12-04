@@ -67,6 +67,9 @@ public:
     void stop();
 
     void connect();                        // (re)open the scanner
+    // driver tables for the scanner (LIDE50_PROFILE_* in lide50_diag.h); used from the next connect()
+    void set_profile(int profile) { profile_ = profile; }
+    int profile() const { return profile_; }
     void disconnect();                     // scanner was unplugged
     void scan(const ScanRequest& req);     // async; progress in progress()
     void cancel() { cancel_requested_ = true; }
@@ -112,6 +115,7 @@ private:
     std::atomic<bool> busy_{false};
     std::atomic<bool> parking_{false};
     std::atomic<bool> poll_buttons_{true};
+    std::atomic<int> profile_{0};
     bool simulate_ = false;
     bool fake_usb_ = false;
     bool sane_inited_ = false;
